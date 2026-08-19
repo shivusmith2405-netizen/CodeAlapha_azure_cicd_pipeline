@@ -112,8 +112,8 @@ CodeAlpha_Azure_CICD_Pipeline/
 ### 2. Install Dependencies & Run Tests
 ```bash
 # Clone the repository
-git clone https://github.com/<your-username>/CodeAlpha_Azure_CICD_Pipeline.git
-cd CodeAlpha_Azure_CICD_Pipeline
+git clone https://github.com/shivusmith2405-netizen/CodeAlapha_azure_cicd_pipeline.git
+cd CodeAlapha_azure_cicd_pipeline
 
 # Install dependencies
 npm install
@@ -368,7 +368,7 @@ Key Highlights:
 ✅ Zero-downtime continuous deployment to Azure App Service (Web App for Containers)
 ✅ Automated infrastructure provisioning via Azure CLI
 
-🔗 GitHub Repository: https://github.com/<your-username>/CodeAlpha_Azure_CICD_Pipeline
+🔗 GitHub Repository: https://github.com/shivusmith2405-netizen/CodeAlapha_azure_cicd_pipeline
 
 #DevOps #Azure #AzureDevOps #Docker #CICD #CloudComputing #CodeAlpha #Internship #Nodejs #ContinuousIntegration #ContinuousDeployment
 ```
