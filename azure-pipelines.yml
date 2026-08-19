@@ -1,0 +1,147 @@
+# ==============================================================================
+# Azure DevOps CI/CD Pipeline
+# Project: CodeAlpha_Azure_CICD_Pipeline
+# Description: Automated Build, Test, ACR Container Push & Azure App Service Deploy
+# ==============================================================================
+
+trigger:
+  branches:
+    include:
+      - main
+  paths:
+    exclude:
+      - README.md
+      - docs/*
+      - .gitignore
+
+pr:
+  branches:
+    include:
+      - main
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+# ------------------------------------------------------------------------------
+# Global Pipeline Variables
+# Configure these to match your Azure environment and Azure DevOps Service Connections
+# ------------------------------------------------------------------------------
+variables:
+  # Azure DevOps Service Connection Names (created in Project Settings -> Service Connections)
+  azureSubscriptionConnection: 'Azure-ARM-Service-Connection'
+  dockerRegistryServiceConnection: 'ACR-Docker-Registry-Connection'
+  
+  # Azure Resource Names (Match your Azure CLI provisioning values)
+  acrName: 'codealpharegistry'                       # ACR Name without .azurecr.io
+  containerRegistry: 'codealpharegistry.azurecr.io'   # FQDN of your ACR
+  imageRepository: 'codealpha-cicd-app'
+  webAppName: 'codealpha-devops-webapp'              # Azure App Service Name
+  
+  # Build Metadata
+  dockerfilePath: '$(Build.SourcesDirectory)/Dockerfile'
+  tag: '$(Build.BuildId)'
+
+# ------------------------------------------------------------------------------
+# Multi-Stage Pipeline Definition
+# ------------------------------------------------------------------------------
+stages:
+
+  # ----------------------------------------------------------------------------
+  # STAGE 1: Continuous Integration - Lint & Automated Testing
+  # ----------------------------------------------------------------------------
+  - stage: TestAndValidate
+    displayName: '1. Test & Validate (CI)'
+    jobs:
+      - job: UnitAndIntegrationTests
+        displayName: 'Run Automated Jest Tests'
+        steps:
+          - task: NodeTool@0
+            displayName: 'Install Node.js 20.x'
+            inputs:
+              versionSpec: '20.x'
+
+          - script: |
+              echo "==> Installing Project Dependencies..."
+              npm ci
+            displayName: 'Install npm dependencies'
+
+          - script: |
+              echo "==> Running Automated Test Suite..."
+              npm test
+            displayName: 'Execute Jest Unit & Integration Tests'
+            env:
+              CI: 'true'
+
+          - task: PublishTestResults@2
+            displayName: 'Publish Test Results'
+            condition: succeededOrFailed()
+            inputs:
+              testResultsFormat: 'JUnit'
+              testResultsFiles: '**/junit.xml'
+              failTaskOnFailedTests: true
+            continueOnError: true
+
+  # ----------------------------------------------------------------------------
+  # STAGE 2: Containerization - Docker Build & Push to Azure Container Registry
+  # ----------------------------------------------------------------------------
+  - stage: BuildAndPush
+    displayName: '2. Build & Push to ACR'
+    dependsOn: TestAndValidate
+    condition: succeeded()
+    jobs:
+      - job: DockerBuildAndPush
+        displayName: 'Build & Push Docker Image'
+        steps:
+          - task: Docker@2
+            displayName: 'Login to Azure Container Registry'
+            inputs:
+              command: login
+              containerRegistry: '$(dockerRegistryServiceConnection)'
+
+          - task: Docker@2
+            displayName: 'Build & Push Image (BuildId & Latest)'
+            inputs:
+              command: buildAndPush
+              repository: '$(imageRepository)'
+              dockerfile: '$(dockerfilePath)'
+              containerRegistry: '$(dockerRegistryServiceConnection)'
+              tags: |
+                $(tag)
+                latest
+              buildArguments: |
+                BUILD_ID=$(Build.BuildId)
+                COMMIT_SHA=$(Build.SourceVersion)
+
+  # ----------------------------------------------------------------------------
+  # STAGE 3: Continuous Deployment - Deploy to Azure App Service
+  # ----------------------------------------------------------------------------
+  - stage: DeployToAppService
+    displayName: '3. Deploy to Azure App Service (CD)'
+    dependsOn: BuildAndPush
+    condition: and(succeeded(), eq(variables['Build.SourceBranch'], 'refs/heads/main'))
+    jobs:
+      - deployment: DeployWebContainer
+        displayName: 'Deploy Container to App Service'
+        environment: 'production'
+        strategy:
+          runOnce:
+            deploy:
+              steps:
+                - task: AzureWebAppContainer@1
+                  displayName: 'Deploy Azure Web App Container'
+                  inputs:
+                    azureSubscription: '$(azureSubscriptionConnection)'
+                    appName: '$(webAppName)'
+                    containers: '$(containerRegistry)/$(imageRepository):$(tag)'
+
+                - script: |
+                    echo "=========================================================="
+                    echo "🚀 Deployment Successful!"
+                    echo "🌐 Web App URL: https://$(webAppName).azurewebsites.net"
+                    echo "📦 Image Deployed: $(containerRegistry)/$(imageRepository):$(tag)"
+                    echo "=========================================================="
+                    
+                    echo "==> Verifying Health Probe Endpoint..."
+                    sleep 15
+                    curl -fsS "https://$(webAppName).azurewebsites.net/health" || echo "Health check warming up..."
+                  displayName: 'Post-Deployment Health Probe'

@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CodeAlpha - Azure DevOps CI/CD Pipeline</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;600&family=Inter:wght@300;400;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <div class="app-wrapper">
+    <!-- Navbar -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="brand-icon">
+          <i class="fa-brands fa-microsoft"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">CodeAlpha DevOps</span>
+          <span class="brand-subtitle">Azure CI/CD Pipeline</span>
+        </div>
+      </div>
+      <div class="nav-status">
+        <div class="status-indicator live">
+          <span class="pulse-dot"></span>
+          <span id="app-status-text">SYSTEM ONLINE</span>
+        </div>
+        <span class="env-badge" id="env-badge">PRODUCTION</span>
+      </div>
+    </header>
+
+    <!-- Main Container -->
+    <main class="main-content">
+      <!-- Hero Banner -->
+      <section class="hero-card">
+        <div class="hero-content">
+          <div class="badge-tag">
+            <i class="fa-solid fa-cloud-arrow-up"></i> CodeAlpha Internship Project &bull; Task 1
+          </div>
+          <h1>Automated Azure CI/CD Deployment</h1>
+          <p>
+            Continuous Integration and Continuous Deployment pipeline built with <strong>Azure DevOps</strong>, 
+            <strong>Docker</strong>, <strong>Azure Container Registry (ACR)</strong>, and <strong>Azure App Service</strong>.
+          </p>
+          <div class="meta-row">
+            <div class="meta-item">
+              <i class="fa-solid fa-code-commit"></i>
+              <span>Build ID: <strong id="meta-build-id">v1.0.0-prod</strong></span>
+            </div>
+            <div class="meta-item">
+              <i class="fa-solid fa-server"></i>
+              <span>Runtime: <strong id="meta-runtime">Node.js Express</strong></span>
+            </div>
+            <div class="meta-item">
+              <i class="fa-solid fa-stopwatch"></i>
+              <span>Uptime: <strong id="meta-uptime">0s</strong></span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-actions">
+          <button class="btn btn-primary" onclick="fetchHealth()">
+            <i class="fa-solid fa-heart-pulse"></i> Run Health Probe
+          </button>
+          <a href="#api-explorer" class="btn btn-secondary">
+            <i class="fa-solid fa-terminal"></i> Explore APIs
+          </a>
+        </div>
+      </section>
+
+      <!-- Architecture & Pipeline Flow Visualizer -->
+      <section class="section-card">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-diagram-project"></i> Azure CI/CD Pipeline Architecture</h2>
+          <span class="section-badge">Multi-Stage Pipeline</span>
+        </div>
+        
+        <div class="pipeline-flow">
+          <!-- Step 1 -->
+          <div class="pipeline-node success">
+            <div class="node-icon"><i class="fa-brands fa-github"></i></div>
+            <div class="node-title">1. Source Commit</div>
+            <div class="node-desc">Trigger on <code>main</code> branch</div>
+            <div class="node-status"><i class="fa-solid fa-circle-check"></i> Triggered</div>
+          </div>
+
+          <div class="flow-connector"><i class="fa-solid fa-angle-right"></i></div>
+
+          <!-- Step 2 -->
+          <div class="pipeline-node success">
+            <div class="node-icon"><i class="fa-solid fa-vial-circle-check"></i></div>
+            <div class="node-title">2. Test & Validate</div>
+            <div class="node-desc">Jest Unit & Integration Tests</div>
+            <div class="node-status"><i class="fa-solid fa-circle-check"></i> Passed</div>
+          </div>
+
+          <div class="flow-connector"><i class="fa-solid fa-angle-right"></i></div>
+
+          <!-- Step 3 -->
+          <div class="pipeline-node success">
+            <div class="node-icon"><i class="fa-brands fa-docker"></i></div>
+            <div class="node-title">3. ACR Build & Push</div>
+            <div class="node-desc">Multi-stage Container build</div>
+            <div class="node-status"><i class="fa-solid fa-circle-check"></i> Pushed</div>
+          </div>
+
+          <div class="flow-connector"><i class="fa-solid fa-angle-right"></i></div>
+
+          <!-- Step 4 -->
+          <div class="pipeline-node success">
+            <div class="node-icon"><i class="fa-solid fa-cloud"></i></div>
+            <div class="node-title">4. App Service Deploy</div>
+            <div class="node-desc">Linux Web App for Containers</div>
+            <div class="node-status"><i class="fa-solid fa-circle-check"></i> Active</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Grid for Live Telemetry & Internship Objectives -->
+      <div class="dashboard-grid">
+        <!-- Live System Metrics -->
+        <section class="section-card">
+          <div class="section-header">
+            <h2><i class="fa-solid fa-microchip"></i> Live Container Telemetry</h2>
+            <button class="btn-refresh" onclick="refreshMetrics()" title="Refresh telemetry">
+              <i class="fa-solid fa-rotate"></i>
+            </button>
+          </div>
+          
+          <div class="metrics-grid">
+            <div class="metric-box">
+              <div class="metric-label">Memory Heap Used</div>
+              <div class="metric-value" id="val-heap">-- MB</div>
+              <div class="metric-sub" id="val-heap-pct">of total allocated</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Container Hostname</div>
+              <div class="metric-value font-mono" id="val-host">--</div>
+              <div class="metric-sub" id="val-platform">Linux Alpine</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Active CPU Cores</div>
+              <div class="metric-value" id="val-cpus">--</div>
+              <div class="metric-sub">Allocated compute units</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">API Latency</div>
+              <div class="metric-value" id="val-latency">-- ms</div>
+              <div class="metric-sub">Average round-trip time</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Internship Checklist -->
+        <section class="section-card">
+          <div class="section-header">
+            <h2><i class="fa-solid fa-list-check"></i> CodeAlpha Task Requirements</h2>
+            <span class="status-pill verified">100% Completed</span>
+          </div>
+
+          <ul class="task-list">
+            <li class="task-item completed">
+              <i class="fa-solid fa-circle-check"></i>
+              <div>
+                <strong>Automated CI/CD with Azure Pipelines</strong>
+                <span>Multi-stage pipeline triggers on commit, runs unit tests, and handles build artifacting.</span>
+              </div>
+            </li>
+            <li class="task-item completed">
+              <i class="fa-solid fa-circle-check"></i>
+              <div>
+                <strong>Azure Container Registry (ACR) Integration</strong>
+                <span>Docker image built and securely pushed to private Azure Container Registry with tags.</span>
+              </div>
+            </li>
+            <li class="task-item completed">
+              <i class="fa-solid fa-circle-check"></i>
+              <div>
+                <strong>Azure App Service Auto-Deployment</strong>
+                <span>Continuous deployment to Linux Web App for Containers with zero-downtime restarts.</span>
+              </div>
+            </li>
+            <li class="task-item completed">
+              <i class="fa-solid fa-circle-check"></i>
+              <div>
+                <strong>Pipeline Monitoring & Observability</strong>
+                <span>Live telemetry, health probes, App Service log streaming, and diagnostic analytics.</span>
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <!-- Live API Explorer -->
+      <section class="section-card" id="api-explorer">
+        <div class="section-header">
+          <h2><i class="fa-solid fa-code"></i> Live REST API Explorer</h2>
+          <span class="section-badge">Interactive Inspector</span>
+        </div>
+
+        <div class="api-controls">
+          <button class="api-tab active" onclick="callApi('/health', this)">
+            <span class="http-badge get">GET</span> /health
+          </button>
+          <button class="api-tab" onclick="callApi('/api/info', this)">
+            <span class="http-badge get">GET</span> /api/info
+          </button>
+          <button class="api-tab" onclick="callApi('/api/metrics', this)">
+            <span class="http-badge get">GET</span> /api/metrics
+          </button>
+        </div>
+
+        <div class="code-viewer">
+          <div class="code-header">
+            <span class="code-title" id="api-current-path">GET /health</span>
+            <span class="code-status" id="api-response-status">Status: 200 OK</span>
+          </div>
+          <pre><code id="api-json-response">Loading API response...</code></pre>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="app-footer">
+      <p>
+        <strong>CodeAlpha DevOps Internship Project</strong> &bull; Developed for Task 1 (CI/CD Pipeline using Azure).
+      </p>
+      <p class="footer-links">
+        <a href="https://github.com" target="_blank" rel="noopener"><i class="fa-brands fa-github"></i> GitHub Repository</a> &bull;
+        <a href="https://azure.microsoft.com" target="_blank" rel="noopener"><i class="fa-brands fa-microsoft"></i> Azure Portal</a>
+      </p>
+    </footer>
+  </div>
+
+  <script src="/js/main.js"></script>
+</body>
+</html>
